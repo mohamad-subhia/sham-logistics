@@ -1,0 +1,53 @@
+# Staging overlay — production-like images, no hot reload, auto-migrations.
+# Usage:
+#   cp .env.staging.example .env
+#   # edit .env with staging URLs and secrets
+#   docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d --build
+#
+# First deploy only (demo data):
+#   docker exec -w /app -e PYTHONPATH=/app sham_logistics_backend python scripts/maintenance/setup_billing.py --seed-plans
+#   docker exec -w /app -e PYTHONPATH=/app sham_logistics_backend python scripts/seed_sham.py
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    volumes: !reset []
+    entrypoint: ["/bin/sh", "/app/docker-entrypoint.sh"]
+    environment:
+      - ENVIRONMENT=staging
+      - UVICORN_WORKERS=2
+
+  worker:
+    volumes: !reset []
+
+  beat:
+    volumes: !reset []
+
+  frontend:
+    image: sham_logistics_frontend:staging
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}
+        NEXT_PUBLIC_MAPBOX_TOKEN: ${NEXT_PUBLIC_MAPBOX_TOKEN:-}
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_FRONTEND_URL: ${PUBLIC_FRONTEND_URL:-http://localhost:3000}
+    volumes: !reset []
+    command: ["npm", "start"]
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+
+  # Dev-only tools — disable on staging hosts (optional)
+  adminer:
+    profiles: ["dev-tools"]
+
+  mailpit:
+    profiles: ["dev-tools"]
+
+  flower:
+    profiles: ["dev-tools"]

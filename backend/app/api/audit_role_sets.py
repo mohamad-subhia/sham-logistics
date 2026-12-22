@@ -1,0 +1,22 @@
+"""Role sets for audit and export endpoints."""
+
+from app.models.user import UserRole
+
+AUDIT_VIEW_ROLES = (
+    UserRole.SUPER_ADMIN,
+    UserRole.PLATFORM_ADMIN,
+    UserRole.ADMIN,
+    UserRole.ORG_ADMIN,
+    UserRole.LOGISTICS_MANAGER,
+)
+
+AUDIT_EXPORT_ROLES = AUDIT_VIEW_ROLES
+
+AUDIT_PLATFORM_WIDE_ROLES = (
+    UserRole.SUPER_ADMIN,
+    UserRole.PLATFORM_ADMIN,
+)
+
+SHIPMENT_HISTORY_VIEW_ROLES = AUDIT_VIEW_ROLES
+
+SHIPMENT_HISTORY_EXPORT_ROLES = AUDIT_EXPORT_ROLES
